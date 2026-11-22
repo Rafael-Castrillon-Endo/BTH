@@ -61,5 +61,7 @@ public interface ConversationMemberRepository extends JpaRepository<Conversation
     """)
     List<Long> findMemberUserIds(@Param("conversationId") Long conversationId);
 
+    boolean existsByConversationIdAndUserId(Long conversationId,  Long userId);
+
 
 }

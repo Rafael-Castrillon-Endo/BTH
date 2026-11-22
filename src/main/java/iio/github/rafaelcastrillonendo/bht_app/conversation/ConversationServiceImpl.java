@@ -89,7 +89,7 @@ public class ConversationServiceImpl implements ConversationService{
                 .orElseGet(() -> {
                     Conversation newConversation = conversationRepository.save(new Conversation(
                             null,
-                        false,
+                            false,
                             lowId,
                             highId
                     ));

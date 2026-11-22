@@ -25,6 +25,9 @@ public interface InvitationRepository extends JpaRepository<Invitation, Long> {
     """)
     List<InvitationSummary> findReceivedByStatus(@Param("userId") Long userId, @Param("status") InvitationStatus status);
 
+
+    boolean existsByIdAndConversationIdAndInvitedUserId(Long invitedUserId, Long id, Long conversationId);
+
     @Modifying(clearAutomatically = true)
     @Query("""
         UPDATE Invitation i
