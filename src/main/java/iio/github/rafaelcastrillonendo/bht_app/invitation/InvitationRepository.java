@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
+import java.util.Optional;
 
 public interface InvitationRepository extends JpaRepository<Invitation, Long> {
 
@@ -46,8 +47,5 @@ public interface InvitationRepository extends JpaRepository<Invitation, Long> {
         WHERE i.conversation.id = :conversationId
     """)
     int deleteAllByConversationId(@Param("conversationId") Long conversationId);
-
-
-
 
 }

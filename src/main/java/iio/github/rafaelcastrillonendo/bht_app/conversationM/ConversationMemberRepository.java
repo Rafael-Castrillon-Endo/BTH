@@ -3,6 +3,7 @@ package iio.github.rafaelcastrillonendo.bht_app.conversationM;
 import java.util.List;
 import java.util.Optional;
 
+import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -26,7 +27,8 @@ public interface ConversationMemberRepository extends JpaRepository<Conversation
             """)
     List<MemberSummary> membersOfAConversation(@Param("groupId") Long groupId);
 
-    boolean existsByConversationIdAndUserId(Long conversationId, Long userId);
+    //This is not useful since we have to know if the conversation is a group or isn't
+    //boolean existsByConversationIdAndUserId(Long conversationId, Long userId);
 
     @Modifying(clearAutomatically = true)
     @Query("""

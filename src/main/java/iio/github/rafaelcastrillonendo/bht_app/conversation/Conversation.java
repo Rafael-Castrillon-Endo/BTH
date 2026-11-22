@@ -2,23 +2,14 @@ package iio.github.rafaelcastrillonendo.bht_app.conversation;
 
 import java.time.Instant;
 
+import jakarta.persistence.*;
 import org.hibernate.annotations.CreationTimestamp;
 
 import iio.github.rafaelcastrillonendo.bht_app.message.Message;
 import iio.github.rafaelcastrillonendo.bht_app.user.User;
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.FetchType;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.OneToOne;
-import jakarta.persistence.Table;
 
 @Entity
-@Table(name = "conversations")
+@Table(name = "conversations", uniqueConstraints = @UniqueConstraint(columnNames = {"user_low_id", "user_high_id"}))
 public class Conversation {
     
 
@@ -44,6 +35,12 @@ public class Conversation {
     @JoinColumn(name = "last_message_id")
     private Message lastMessage;
 
+    @Column(name = "user_low_id")
+    private Long userLowId;
+
+    @Column(name = "user_high_id" )
+    private Long userHighId;
+
     public Conversation() {
     }
 
@@ -53,12 +50,36 @@ public class Conversation {
         this.admin = admin;
     }
 
+    /// This is for private chats
+    public Conversation(String name, boolean isGroup, Long userLowId, Long userHighId) {
+        this.name = name;
+        this.isGroup = isGroup;
+        this.userLowId = userLowId;
+        this.userHighId = userHighId;
+    }
+
     public Long getId() {
         return id;
     }
 
     public String getName() {
         return name;
+    }
+
+    public Long getUserLowId() {
+        return userLowId;
+    }
+
+    public void setUserLowId(Long userLowId) {
+        this.userLowId = userLowId;
+    }
+
+    public Long getUserHighId() {
+        return userHighId;
+    }
+
+    public void setUserHighId(Long userHighId) {
+        this.userHighId = userHighId;
     }
 
     public boolean isGroup() {

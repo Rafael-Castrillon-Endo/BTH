@@ -1,7 +1,9 @@
 package iio.github.rafaelcastrillonendo.bht_app.conversation;
 
 import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationDefSummary;
+import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary;
 import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.CreateGroupRequest;
+import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.CreatePrivateRequest;
 import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMember;
 import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMemberRepository;
 import iio.github.rafaelcastrillonendo.bht_app.exception.BadRequestException;
@@ -14,9 +16,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @Service
 public class ConversationServiceImpl implements ConversationService{
@@ -69,4 +69,39 @@ public class ConversationServiceImpl implements ConversationService{
                 newConversation.getName()
         );
     }
+
+    @Override
+    @Transactional
+    public ConversationDefSummary createPrivateGroup(Long currentUserId, CreatePrivateRequest createPrivateRequest) {
+        if(Objects.equals(currentUserId, createPrivateRequest.secondUserId())){
+            throw new BadRequestException("You cannot create a private group with yourself");
+        }
+        User currentUser = userRepository.findById(currentUserId)
+                .orElseThrow(() -> new NotFoundException("User " +  currentUserId + " not found"));
+        User secondUser = userRepository.findById(createPrivateRequest.secondUserId())
+                .orElseThrow(() -> new NotFoundException("User " +  createPrivateRequest.secondUserId() + " not found"));
+        Long lowId = Math.min(currentUserId, createPrivateRequest.secondUserId());
+        Long  highId = Math.max(currentUserId, createPrivateRequest.secondUserId());
+        return conversationRepository.findByUserLowIdAndUserHighId(lowId, highId)
+                .map(c -> new ConversationDefSummary(
+                        c.getId(), c.isGroup(), secondUser.getUsername()
+                ))
+                .orElseGet(() -> {
+                    Conversation newConversation = conversationRepository.save(new Conversation(
+                            null,
+                        false,
+                            lowId,
+                            highId
+                    ));
+                    conversationMemberRepository.save(new ConversationMember(newConversation, currentUser));
+                    conversationMemberRepository.save(new ConversationMember(newConversation, secondUser));
+                    return new ConversationDefSummary(
+                            newConversation.getId(),
+                            false,
+                            secondUser.getUsername()
+                    );
+                });
+    }
+
+
 }

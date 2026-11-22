@@ -11,10 +11,10 @@ import org.springframework.data.repository.query.Param;
 public interface ConversationRepository extends JpaRepository<Conversation, Long> {
 
 
-
         //c.id, c.isGroup, c.name, ou.username, ms.content, ms.sentAt, su.username
         @Query("""
-                        SELECT new iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary(
+
+                SELECT new iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary(
                         c.id, c.isGroup, c.name, ou.username, ms.content, ms.sentAt, su.username                      
                         ) FROM Conversation c
                         JOIN ConversationMember cm ON cm.conversation = c AND cm.user.id = :userId
@@ -51,9 +51,12 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
                         SELECT c FROM Conversation c
                         JOIN ConversationMember cm ON cm.conversation = c AND cm.user.id = :firstUserId
                         WHERE c.isGroup = FALSE AND
-                        c.id IN (SELECT csm.conversation.id FROM ConversationMember  csm WHERE csm.user.id = :secondUserId)
+                        c.id IN (SELECT csm.conversation.id FROM ConversationMember csm WHERE csm.user.id = :secondUserId)
                         """)
         Optional<Conversation> findPrivateConversation(@Param("firstUserId") Long firstUserId,
                         @Param("secondUserId") Long secondUserId);
+
+        //this is only for private conversations
+        Optional<Conversation> findByUserLowIdAndUserHighId(Long userLowId, Long userHighId);
 
 }
