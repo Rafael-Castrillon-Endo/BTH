@@ -2,14 +2,12 @@ package iio.github.rafaelcastrillonendo.bht_app.invitation;
 
 import iio.github.rafaelcastrillonendo.bht_app.enums.InvitationStatus;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.InvitationSummary;
-import jakarta.transaction.Transactional;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
 import java.util.List;
-import java.util.Optional;
 
 public interface InvitationRepository extends JpaRepository<Invitation, Long> {
 
@@ -26,7 +24,7 @@ public interface InvitationRepository extends JpaRepository<Invitation, Long> {
     List<InvitationSummary> findReceivedByStatus(@Param("userId") Long userId, @Param("status") InvitationStatus status);
 
 
-    boolean existsByIdAndConversationIdAndInvitedUserId(Long invitedUserId, Long id, Long conversationId);
+    boolean existsByIdAndConversationIdAndInvitedUserId(Long id, Long conversationId, Long invitedUserId);
 
     @Modifying(clearAutomatically = true)
     @Query("""
@@ -50,5 +48,7 @@ public interface InvitationRepository extends JpaRepository<Invitation, Long> {
         WHERE i.conversation.id = :conversationId
     """)
     int deleteAllByConversationId(@Param("conversationId") Long conversationId);
+
+    boolean existsByConversationIdAndInvitedUserIdAndStatus(Long conversationId, Long invitedUserId, InvitationStatus status);
 
 }

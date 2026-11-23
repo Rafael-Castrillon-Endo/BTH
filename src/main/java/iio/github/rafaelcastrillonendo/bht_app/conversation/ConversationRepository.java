@@ -59,4 +59,8 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
         //this is only for private conversations
         Optional<Conversation> findByUserLowIdAndUserHighId(Long userLowId, Long userHighId);
 
+        boolean existsByIdAndIsGroup(Long userId, boolean groupId);
+
+
+
 }

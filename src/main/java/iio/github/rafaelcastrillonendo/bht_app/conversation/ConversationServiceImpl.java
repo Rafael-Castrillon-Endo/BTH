@@ -72,7 +72,7 @@ public class ConversationServiceImpl implements ConversationService{
 
     @Override
     @Transactional
-    public ConversationDefSummary createPrivateGroup(Long currentUserId, CreatePrivateRequest createPrivateRequest) {
+    public ConversationDefSummary getOrCreatePrivateGroup(Long currentUserId, CreatePrivateRequest createPrivateRequest) {
         if(Objects.equals(currentUserId, createPrivateRequest.secondUserId())){
             throw new BadRequestException("You cannot create a private group with yourself");
         }

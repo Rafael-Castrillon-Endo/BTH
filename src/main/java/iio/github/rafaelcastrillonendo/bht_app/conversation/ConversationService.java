@@ -8,6 +8,6 @@ import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.CreatePrivateReq
 public interface ConversationService {
 
     ConversationDefSummary createGroup(Long currentUserId, CreateGroupRequest  createGroupRequest);
-    ConversationDefSummary createPrivateGroup(Long currentUserId, CreatePrivateRequest createPrivateRequest);
+    ConversationDefSummary getOrCreatePrivateGroup(Long currentUserId, CreatePrivateRequest createPrivateRequest);
 
 }

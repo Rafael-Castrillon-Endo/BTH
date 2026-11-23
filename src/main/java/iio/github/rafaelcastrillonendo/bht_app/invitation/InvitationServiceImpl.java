@@ -1,16 +1,23 @@
 package iio.github.rafaelcastrillonendo.bht_app.invitation;
 
+import iio.github.rafaelcastrillonendo.bht_app.conversation.Conversation;
 import iio.github.rafaelcastrillonendo.bht_app.conversation.ConversationRepository;
 import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMember;
 import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMemberRepository;
 import iio.github.rafaelcastrillonendo.bht_app.enums.InvitationStatus;
 import iio.github.rafaelcastrillonendo.bht_app.exception.BadRequestException;
 import iio.github.rafaelcastrillonendo.bht_app.exception.NotFoundException;
+import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.InvitationSummary;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.RespondInvitationRequest;
+import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.SendInvitationRequest;
 import iio.github.rafaelcastrillonendo.bht_app.user.User;
 import iio.github.rafaelcastrillonendo.bht_app.user.UserRepository;
+import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Objects;
+
+@Service
 public class InvitationServiceImpl implements InvitationService {
     private final InvitationRepository invitationRepository;
     private final ConversationRepository conversationRepository;
@@ -48,6 +55,46 @@ public class InvitationServiceImpl implements InvitationService {
                     userRepository.getReferenceById(userId)
             ));
         }
+    }
+
+    @Transactional
+    @Override
+    public InvitationSummary sendInvitation(Long userId, SendInvitationRequest request) {
+        if(Objects.equals(userId, request.invitedId())){
+            throw new BadRequestException("You cannot send an invitation to yourself");
+        }
+        User inviter = userRepository.findById(userId)
+                .orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
+        Long invitedId = request.invitedId();
+        if(!userRepository.existsById(invitedId)){
+            throw new NotFoundException("User " + invitedId + " not found");
+        }
+        Conversation conversation = conversationRepository.findById(request.conversationId())
+                .orElseThrow(() -> new NotFoundException("Conversation " + request.conversationId() + " not found"));
+        if(!conversation.isGroup()){
+            throw new BadRequestException("You cannot invite someone to a private conversation");
+        }
+        if(!conversationMemberRepository.existsByConversationIdAndUserId(conversation.getId(), inviter.getId())){
+            throw new BadRequestException("The requester doesn't belong to the group");
+        }
+        if(conversationMemberRepository.existsByConversationIdAndUserId(conversation.getId(), invitedId)){
+            throw new BadRequestException("The invited user already belong to the group");
+        }
+        if(invitationRepository.existsByConversationIdAndInvitedUserIdAndStatus(
+                conversation.getId(), invitedId, InvitationStatus.PENDING)){
+            throw new BadRequestException("Invitation is already pending to this group");
+        }
+        //default status = PENDING
+        Invitation newInvitation = invitationRepository.save(new Invitation(
+                conversation, inviter, userRepository.getReferenceById(invitedId)
+        ));
+        return new InvitationSummary(
+                newInvitation.getId(),
+                conversation.getId(),
+                conversation.getName(),
+                inviter.getUsername(),
+                newInvitation.getCreatedAt()
+        );
     }
 
 }
