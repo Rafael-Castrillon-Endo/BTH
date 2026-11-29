@@ -1,5 +1,7 @@
 package iio.github.rafaelcastrillonendo.bht_app.message.dto;
 
+import jakarta.validation.constraints.Min;
+
 import java.util.List;
 
 public record MessagePage(

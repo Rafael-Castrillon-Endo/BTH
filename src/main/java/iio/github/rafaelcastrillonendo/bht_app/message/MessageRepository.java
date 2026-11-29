@@ -21,9 +21,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
         LEFT JOIN User u ON u.id = m.user.id
         WHERE m.conversation.id = :conversationId
         ORDER BY m.id DESC
-        LIMIT :Limit
+        LIMIT :limit
     """)
-    List<MessageSummary> fetchNewerMessages(@Param("conversationId") Long conversationId, Long Limit);
+    List<MessageSummary> fetchNewerMessages(@Param("conversationId") Long conversationId, @Param("limit") Long limit);
 
     @Query("""
         SELECT new iio.github.rafaelcastrillonendo.bht_app.message.dto.MessageSummary(
@@ -32,10 +32,9 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
         LEFT JOIN User u ON u.id = m.user.id
         WHERE m.conversation.id = :conversationId AND m.id < :lastId
         ORDER BY m.id DESC
-        LIMIT :Limit
-            
+        LIMIT :limit
     """)
-    List<MessageSummary> fetchOlderMessages(@Param("lastId") Long beforeId, @Param("conversationId") Long conversationId, Long Limit);
+    List<MessageSummary> fetchOlderMessages(@Param("lastId") Long lastId, @Param("conversationId") Long conversationId, @Param("limit") Long limit);
 
     @Modifying(clearAutomatically = true)
     @Query("""
