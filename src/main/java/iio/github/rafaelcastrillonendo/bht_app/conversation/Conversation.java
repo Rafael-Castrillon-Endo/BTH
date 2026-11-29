@@ -58,6 +58,14 @@ public class Conversation {
         this.userHighId = userHighId;
     }
 
+    public Message getLastMessage() {
+        return lastMessage;
+    }
+
+    public void setLastMessage(Message lastMessage) {
+        this.lastMessage = lastMessage;
+    }
+
     public Long getId() {
         return id;
     }

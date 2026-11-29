@@ -4,7 +4,11 @@ import java.util.List;
 import java.util.Optional;
 
 import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary;
+import iio.github.rafaelcastrillonendo.bht_app.message.Message;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
@@ -61,6 +65,16 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
 
         boolean existsByIdAndIsGroup(Long userId, boolean groupId);
 
+        @Lock(LockModeType.PESSIMISTIC_WRITE)
+        @Query("""
+            SELECT c FROM Conversation c WHERE c.id = :conversationId
+        """)
+        Optional<Conversation> findByIdForUpdate(@Param("conversationId") Long conversationId);
 
+        @Modifying(clearAutomatically = true)
+        @Query("""
+            UPDATE Conversation c SET c.lastMessage = :message WHERE c.id = :conversationId
+        """)
+        void updateLastMessage(@Param("conversationId") Long conversationId, @Param("message") Message message);
 
 }
