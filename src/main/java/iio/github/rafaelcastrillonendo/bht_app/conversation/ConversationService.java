@@ -11,6 +11,7 @@ public interface ConversationService {
     void leaveConversation(Long currentUserId, LeaveConversationRequest request);
     void removeMember(Long currentUserId, RemoveMemberRequest request);
     List<ConversationSummary> getConversations(Long currentUserId);
+    List<ConversationSummary> searchConversations(Long currentUserId, SearchConversationRequest request);
 
 
 }

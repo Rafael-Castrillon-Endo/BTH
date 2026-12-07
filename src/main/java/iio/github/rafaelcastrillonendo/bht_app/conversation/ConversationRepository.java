@@ -20,7 +20,7 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
         @Query("""
 
                 SELECT new iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary(
-                        c.id, c.isGroup, c.name, ou.username, ms.content, ms.sentAt, su.username                      
+                        c.id, c.isGroup, c.name, ou.nickname, ms.content, ms.sentAt, su.nickname                      
                         ) FROM Conversation c
                         JOIN ConversationMember cm ON cm.conversation = c AND cm.user.id = :userId
                         LEFT JOIN ConversationMember ocm ON ocm.conversation = c AND ocm.user.id <> :userId AND c.isGroup = FALSE
@@ -33,15 +33,15 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
         List<ConversationSummary> findAllByUserId(@Param("userId") Long userId);
 
         @Query("""
-                        SELECT c FROM Conversation c
-                        JOIN ConversationMember cm ON cm.conversation = c
-                        LEFT JOIN Message ms ON ms = c.lastMessage
-                        WHERE cm.user.id = :userId AND
-                        LOWER(c.name) LIKE LOWER(CONCAT('%', :conversationName, '%'))
-                        ORDER BY ms.sentAt DESC
-                        NULLS LAST
+                        SELECT new iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary(
+                            c.id, true, c.name, CAST(null AS String), ms.content, ms.sentAt, su.nickname                      
+                        ) FROM Conversation c
+                        JOIN ConversationMember cm ON cm.user.id = :userId AND cm.conversation.id = c.id
+                        LEFT JOIN Message ms ON ms.id = c.lastMessage.id
+                        LEFT JOIN User su ON su.id = ms.user.id
+                        WHERE c.isGroup = TRUE AND LOWER(c.name) LIKE LOWER(CONCAT('%',:conversationName,'%'))
                         """)
-        List<Conversation> findConversationsByName(@Param("conversationName") String conversationName,
+        List<ConversationSummary> findConversationsByName(@Param("conversationName") String conversationName,
                         @Param("userId") Long userId);
 
         @Query("""
@@ -89,5 +89,18 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
             DELETE FROM Conversation c WHERE c.id = :conversationId
         """)
         void deleteConversationById(@Param("conversationId") Long conversationId);
+
+        @Query("""
+            SELECT new iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary(
+                    c.id, c.isGroup, c.name, ou.nickname, ms.content, ms.sentAt, ums.nickname
+                    ) FROM Conversation c
+            JOIN ConversationMember acm ON acm.conversation.id = c.id AND acm.user.id = :userId
+            JOIN ConversationMember cm ON cm.conversation.id = c.id AND cm.user.id <> :userId
+            JOIN User ou ON ou.id = cm.user.id
+            LEFT JOIN Message ms ON ms.id = c.lastMessage.id
+            LEFT JOIN User ums ON ums.id = ms.user.id
+            WHERE c.isGroup = FALSE AND LOWER(ou.nickname) LIKE LOWER(CONCAT('%',:conversationName,'%'))
+        """)
+        List<ConversationSummary> findPrivateConversationsByName(@Param("conversationName") String conversationName, @Param("userId") Long userId);
 
 }

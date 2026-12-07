@@ -18,7 +18,7 @@ import jakarta.persistence.Table;
 
 @Entity
 @Table(name = "messages")
-public class Message {
+public class Message implements Comparable<Message> {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -80,4 +80,14 @@ public class Message {
         this.content = content;
     }
 
+    @Override
+    public int compareTo(Message m) {
+        if(this.sentAt.isBefore(m.getSentAt())){
+            return -1;
+        }else if(this.sentAt.isAfter(m.getSentAt())){
+            return 1;
+        }else{
+            return this.id.compareTo(m.getId());
+        }
+    }
 }

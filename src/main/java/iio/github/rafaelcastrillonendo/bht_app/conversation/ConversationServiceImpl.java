@@ -8,6 +8,7 @@ import iio.github.rafaelcastrillonendo.bht_app.exception.NotAdminException;
 import iio.github.rafaelcastrillonendo.bht_app.exception.NotFoundException;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.Invitation;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.InvitationRepository;
+import iio.github.rafaelcastrillonendo.bht_app.message.Message;
 import iio.github.rafaelcastrillonendo.bht_app.message.MessageRepository;
 import iio.github.rafaelcastrillonendo.bht_app.user.User;
 import iio.github.rafaelcastrillonendo.bht_app.user.UserRepository;
@@ -15,7 +16,12 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 
+import java.time.Instant;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static java.util.Arrays.stream;
 
 @Service
 public class ConversationServiceImpl implements ConversationService{
@@ -174,6 +180,19 @@ public class ConversationServiceImpl implements ConversationService{
             throw new NotFoundException("User " +  currentUserId + " not found");
         }
         return conversationRepository.findAllByUserId(currentUserId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<ConversationSummary> searchConversations(Long currentUserId, SearchConversationRequest request) {
+        if(!userRepository.existsById(currentUserId)){
+            throw new NotFoundException("User " +  currentUserId + " not found");
+        }
+        String conversationName = request.conversationName();
+        return Stream.concat(conversationRepository.findConversationsByName(conversationName, currentUserId).stream(),
+                conversationRepository.findPrivateConversationsByName(conversationName, currentUserId).stream())
+                .sorted(Comparator.comparing(ConversationSummary::lastMessageAt, Comparator.<Instant>nullsLast(Comparator.reverseOrder())))
+                .toList();
     }
 
 }
