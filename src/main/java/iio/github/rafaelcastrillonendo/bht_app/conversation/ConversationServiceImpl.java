@@ -8,7 +8,6 @@ import iio.github.rafaelcastrillonendo.bht_app.exception.NotAdminException;
 import iio.github.rafaelcastrillonendo.bht_app.exception.NotFoundException;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.Invitation;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.InvitationRepository;
-import iio.github.rafaelcastrillonendo.bht_app.message.Message;
 import iio.github.rafaelcastrillonendo.bht_app.message.MessageRepository;
 import iio.github.rafaelcastrillonendo.bht_app.user.User;
 import iio.github.rafaelcastrillonendo.bht_app.user.UserRepository;
@@ -18,10 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.time.Instant;
 import java.util.*;
-import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static java.util.Arrays.stream;
 
 @Service
 public class ConversationServiceImpl implements ConversationService{
