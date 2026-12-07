@@ -1,12 +1,10 @@
 package iio.github.rafaelcastrillonendo.bht_app.conversation;
 
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationDefSummary;
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary;
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.CreateGroupRequest;
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.CreatePrivateRequest;
+import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.*;
 import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMember;
 import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMemberRepository;
 import iio.github.rafaelcastrillonendo.bht_app.exception.BadRequestException;
+import iio.github.rafaelcastrillonendo.bht_app.exception.NotAdminException;
 import iio.github.rafaelcastrillonendo.bht_app.exception.NotFoundException;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.Invitation;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.InvitationRepository;
@@ -109,7 +107,8 @@ public class ConversationServiceImpl implements ConversationService{
 
     @Transactional
     @Override
-    public void leaveConversation(Long currentUserId, Long conversationId) {
+    public void leaveConversation(Long currentUserId, LeaveConversationRequest request) {
+        Long conversationId = request.conversationId();
         if(!userRepository.existsById(currentUserId)){
             throw new NotFoundException("User " +  currentUserId + " not found");
         }
@@ -140,6 +139,41 @@ public class ConversationServiceImpl implements ConversationService{
             invitationRepository.deleteAllByConversationId(conversationId);
             conversationRepository.deleteConversationById(conversationId);
         }
+    }
+
+    @Transactional
+    @Override
+    public void removeMember(Long currentUserId, RemoveMemberRequest request) {
+        Conversation conversation = conversationRepository.findByIdForUpdate(request.conversationId())
+                .orElseThrow(() -> new NotFoundException("Conversation " +  request.conversationId() + " not found"));
+        if(currentUserId.equals(request.memberId())){
+            throw new BadRequestException("You cannot remove yourself");
+        }
+        if(!conversation.isGroup()){
+            throw new BadRequestException("You cannot remove a person from a private conversation");
+        }
+        Long memberId = request.memberId();
+        if(!userRepository.existsById(memberId)){
+            throw new NotFoundException("User " +  memberId + " not found");
+        }
+        Long adminId = conversation.getAdmin().getId();
+        if(!adminId.equals(currentUserId)){
+            //current user couldn't even belong to the conversation
+            throw new NotAdminException("User " + currentUserId + " is not admin of the group");
+        }
+        if(!conversationMemberRepository.existsByConversationIdAndUserId(conversation.getId(), memberId)){
+            throw new BadRequestException("User " +  memberId + " is not member");
+        }
+        conversationMemberRepository.deleteMembership(conversation.getId(), memberId, adminId);
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<ConversationSummary> getConversations(Long currentUserId) {
+        if(!userRepository.existsById(currentUserId)){
+            throw new NotFoundException("User " +  currentUserId + " not found");
+        }
+        return conversationRepository.findAllByUserId(currentUserId);
     }
 
 }

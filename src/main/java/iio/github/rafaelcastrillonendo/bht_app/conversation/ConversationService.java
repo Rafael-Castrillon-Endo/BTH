@@ -1,14 +1,16 @@
 package iio.github.rafaelcastrillonendo.bht_app.conversation;
 
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationDefSummary;
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary;
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.CreateGroupRequest;
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.CreatePrivateRequest;
+import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.*;
+
+import java.util.List;
 
 public interface ConversationService {
 
     ConversationDefSummary createGroup(Long currentUserId, CreateGroupRequest  createGroupRequest);
     ConversationDefSummary getOrCreatePrivateGroup(Long currentUserId, CreatePrivateRequest createPrivateRequest);
-    void leaveConversation(Long currentUserId, Long conversationId);
+    void leaveConversation(Long currentUserId, LeaveConversationRequest request);
+    void removeMember(Long currentUserId, RemoveMemberRequest request);
+    List<ConversationSummary> getConversations(Long currentUserId);
+
 
 }

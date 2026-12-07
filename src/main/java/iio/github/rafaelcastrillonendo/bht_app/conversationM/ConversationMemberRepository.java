@@ -35,7 +35,7 @@ public interface ConversationMemberRepository extends JpaRepository<Conversation
                 WHERE cm.user.id = :userId AND cm.conversation.id = :conversationId AND
                 cm.conversation.id = (SELECT c.id FROM Conversation c WHERE c.id = :conversationId AND c.admin.id = :adminId AND c.isGroup = TRUE)
         """)
-    int deleteMembership(@Param("conversationId") Long conversationId,
+    void deleteMembership(@Param("conversationId") Long conversationId,
                                         @Param("userId") Long userId , @Param("adminId") Long adminId);
 
     @Modifying(clearAutomatically = true)
