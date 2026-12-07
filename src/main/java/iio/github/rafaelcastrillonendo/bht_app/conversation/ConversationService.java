@@ -9,5 +9,6 @@ public interface ConversationService {
 
     ConversationDefSummary createGroup(Long currentUserId, CreateGroupRequest  createGroupRequest);
     ConversationDefSummary getOrCreatePrivateGroup(Long currentUserId, CreatePrivateRequest createPrivateRequest);
+    void leaveConversation(Long currentUserId, Long conversationId);
 
 }

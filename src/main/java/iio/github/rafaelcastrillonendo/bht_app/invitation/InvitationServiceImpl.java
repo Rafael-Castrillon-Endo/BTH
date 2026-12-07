@@ -40,10 +40,13 @@ public class InvitationServiceImpl implements InvitationService {
             throw new BadRequestException("Respond with PENDING status isn't allowed");
         }
         Long conversationId = request.conversationId();
+        Conversation conversation = conversationRepository.findByIdForUpdate(conversationId)
+                .orElseThrow(() -> new NotFoundException("Conversation with id " + conversationId + " not found"));
         Long invitationId = request.invitationId();
         if(!invitationRepository.existsByIdAndConversationIdAndInvitedUserId(invitationId, conversationId, userId)){
             throw new NotFoundException("Invitation not found");
         }
+
         int res = invitationRepository.respond(invitationId, userId, status);
         if(res == 0){
             throw new BadRequestException("It was not possible to respond the invitation");

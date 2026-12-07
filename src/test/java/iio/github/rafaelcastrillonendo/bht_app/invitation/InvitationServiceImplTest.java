@@ -161,6 +161,8 @@ class InvitationServiceImplTest {
 
         @Test
         void invitationOfAnotherUserIsNotFound() {
+            when(conversationRepository.findByIdForUpdate(GROUP_ID))
+                    .thenReturn(Optional.of(group(GROUP_ID, user(INVITER_ID, "alice"))));
             // the invitation does not belong to this user/conversation
             when(invitationRepository.existsByIdAndConversationIdAndInvitedUserId(INVITATION_ID, GROUP_ID, INVITED_ID))
                     .thenReturn(false);
@@ -173,6 +175,8 @@ class InvitationServiceImplTest {
 
         @Test
         void alreadyAnsweredInvitationIsRejected() {
+            when(conversationRepository.findByIdForUpdate(GROUP_ID))
+                    .thenReturn(Optional.of(group(GROUP_ID, user(INVITER_ID, "alice"))));
             when(invitationRepository.existsByIdAndConversationIdAndInvitedUserId(INVITATION_ID, GROUP_ID, INVITED_ID))
                     .thenReturn(true);
             // respond(...) updated 0 rows: it was no longer PENDING
@@ -186,6 +190,8 @@ class InvitationServiceImplTest {
 
         @Test
         void acceptingAddsTheUserAsMember() {
+            when(conversationRepository.findByIdForUpdate(GROUP_ID))
+                    .thenReturn(Optional.of(group(GROUP_ID, user(INVITER_ID, "alice"))));
             when(invitationRepository.existsByIdAndConversationIdAndInvitedUserId(INVITATION_ID, GROUP_ID, INVITED_ID))
                     .thenReturn(true);
             when(invitationRepository.respond(INVITATION_ID, INVITED_ID, InvitationStatus.ACCEPTED)).thenReturn(1);
@@ -199,6 +205,8 @@ class InvitationServiceImplTest {
 
         @Test
         void decliningDoesNotAddTheUser() {
+            when(conversationRepository.findByIdForUpdate(GROUP_ID))
+                    .thenReturn(Optional.of(group(GROUP_ID, user(INVITER_ID, "alice"))));
             when(invitationRepository.existsByIdAndConversationIdAndInvitedUserId(INVITATION_ID, GROUP_ID, INVITED_ID))
                     .thenReturn(true);
             when(invitationRepository.respond(INVITATION_ID, INVITED_ID, InvitationStatus.DECLINED)).thenReturn(1);

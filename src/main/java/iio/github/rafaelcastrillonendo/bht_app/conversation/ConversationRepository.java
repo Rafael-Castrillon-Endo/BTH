@@ -5,6 +5,7 @@ import java.util.Optional;
 
 import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary;
 import iio.github.rafaelcastrillonendo.bht_app.message.Message;
+import iio.github.rafaelcastrillonendo.bht_app.user.User;
 import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Lock;
@@ -76,5 +77,17 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
             UPDATE Conversation c SET c.lastMessage = :message WHERE c.id = :conversationId
         """)
         void updateLastMessage(@Param("conversationId") Long conversationId, @Param("message") Message message);
+
+        @Modifying(clearAutomatically = true)
+        @Query("""
+            UPDATE Conversation c SET c.admin = :newAdmin WHERE c.id = :conversationId
+        """)
+        void updateAdmin(@Param("conversationId") Long conversationId, @Param("newAdmin") User newAdmin);
+
+        @Modifying(clearAutomatically = true)
+        @Query("""
+            DELETE FROM Conversation c WHERE c.id = :conversationId
+        """)
+        void deleteConversationById(@Param("conversationId") Long conversationId);
 
 }

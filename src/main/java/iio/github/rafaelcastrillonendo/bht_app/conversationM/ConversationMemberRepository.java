@@ -3,7 +3,6 @@ package iio.github.rafaelcastrillonendo.bht_app.conversationM;
 import java.util.List;
 import java.util.Optional;
 
-import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.ConversationSummary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
@@ -44,7 +43,7 @@ public interface ConversationMemberRepository extends JpaRepository<Conversation
             DELETE FROM ConversationMember cm
             WHERE cm.conversation.id = :conversationId AND cm.user.id = :userId
     """)
-    int leaveConversation(@Param("conversationId") Long conversationId, @Param("userId") Long userId);
+    void leaveConversation(@Param("conversationId") Long conversationId, @Param("userId") Long userId);
 
     @Query("""
         SELECT cm.user.id FROM ConversationMember cm
@@ -63,5 +62,5 @@ public interface ConversationMemberRepository extends JpaRepository<Conversation
 
     boolean existsByConversationIdAndUserId(Long conversationId,  Long userId);
 
-
+    Long countByConversationId(Long conversationId);
 }

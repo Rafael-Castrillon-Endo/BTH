@@ -10,6 +10,7 @@ import iio.github.rafaelcastrillonendo.bht_app.exception.BadRequestException;
 import iio.github.rafaelcastrillonendo.bht_app.exception.NotFoundException;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.Invitation;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.InvitationRepository;
+import iio.github.rafaelcastrillonendo.bht_app.message.MessageRepository;
 import iio.github.rafaelcastrillonendo.bht_app.user.User;
 import iio.github.rafaelcastrillonendo.bht_app.user.UserRepository;
 import org.springframework.stereotype.Service;
@@ -24,13 +25,16 @@ public class ConversationServiceImpl implements ConversationService{
     private final UserRepository userRepository;
     private final InvitationRepository invitationRepository;
     private final ConversationMemberRepository conversationMemberRepository;
+    private final MessageRepository messageRepository;
 
     public ConversationServiceImpl(ConversationRepository conversationRepository,  UserRepository userRepository,
-                                   InvitationRepository invitationRepository,  ConversationMemberRepository conversationMemberRepository) {
+                                   InvitationRepository invitationRepository,  ConversationMemberRepository conversationMemberRepository,
+                                   MessageRepository messageRepository) {
         this.conversationRepository = conversationRepository;
         this.userRepository = userRepository;
         this.invitationRepository = invitationRepository;
         this.conversationMemberRepository = conversationMemberRepository;
+        this.messageRepository = messageRepository;
     }
 
     @Override
@@ -103,5 +107,39 @@ public class ConversationServiceImpl implements ConversationService{
                 });
     }
 
+    @Transactional
+    @Override
+    public void leaveConversation(Long currentUserId, Long conversationId) {
+        if(!userRepository.existsById(currentUserId)){
+            throw new NotFoundException("User " +  currentUserId + " not found");
+        }
+        Conversation conversation = conversationRepository.findByIdForUpdate(conversationId)
+                .orElseThrow(() -> new  NotFoundException("Conversation " +  conversationId + " not found"));
+        if(!conversationMemberRepository.existsByConversationIdAndUserId(conversationId, currentUserId)){
+            throw new BadRequestException("User " +  currentUserId + " doesn't belong to this conversation");
+        }
+        if(!conversation.isGroup()){
+            throw new BadRequestException("You cannot leave a private conversation");
+        }
+        Long adminId = conversation.getAdmin().getId();
+        long remainingMembers = conversationMemberRepository.countByConversationId(conversation.getId()) - 1;
+        if(remainingMembers > 0){
+            if(adminId.equals(currentUserId)) {
+                Long otherUserId = conversationMemberRepository.findOldestNonAdminMemberId(conversationId)
+                        //this shouldn't happen since remainingMembers > 0
+                        .orElseThrow(() -> new RuntimeException("There is no other user to become an admin"));
+                User newAdmin = userRepository.getReferenceById(otherUserId);
+                conversationRepository.updateAdmin(conversationId, newAdmin);
+            }
+            conversationMemberRepository.leaveConversation(conversationId, currentUserId);
+        }else{
+            //This is the last user who belongs to this conversation so the conversation must be deleted
+            conversationRepository.updateLastMessage(conversationId, null);
+            conversationMemberRepository.leaveConversation(conversationId, currentUserId);
+            messageRepository.deleteMessagesByConversationId(conversationId);
+            invitationRepository.deleteAllByConversationId(conversationId);
+            conversationRepository.deleteConversationById(conversationId);
+        }
+    }
 
 }

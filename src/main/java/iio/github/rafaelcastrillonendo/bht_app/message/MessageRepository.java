@@ -53,5 +53,11 @@ public interface MessageRepository extends JpaRepository<Message, Long> {
     Optional<Message> findLastMessageExcluding(@Param("conversationId") Long conversationId, @Param("excludedId") Long excludedId);
 
 
+    @Modifying(clearAutomatically = true)
+    @Query("""
+        DELETE FROM Message m WHERE m.conversation.id = :conversationId
+    """)
+    void deleteMessagesByConversationId(@Param("conversationId") Long conversationId);
+
 
 }
