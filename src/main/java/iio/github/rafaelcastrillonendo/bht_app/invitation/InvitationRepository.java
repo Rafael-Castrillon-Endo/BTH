@@ -1,6 +1,7 @@
 package iio.github.rafaelcastrillonendo.bht_app.invitation;
 
 import iio.github.rafaelcastrillonendo.bht_app.enums.InvitationStatus;
+import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.CancelInvitationRequest;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.InvitationSummary;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Modifying;
@@ -50,5 +51,14 @@ public interface InvitationRepository extends JpaRepository<Invitation, Long> {
     int deleteAllByConversationId(@Param("conversationId") Long conversationId);
 
     boolean existsByConversationIdAndInvitedUserIdAndStatus(Long conversationId, Long invitedUserId, InvitationStatus status);
+
+
+    @Modifying(clearAutomatically = true)
+    @Query("""
+        UPDATE Invitation i
+        SET i.status = 'CANCELLED'
+        WHERE i.inviterUser.id = :userId AND i.id = :invitationId AND i.status = 'PENDING'
+    """)
+    int cancelAnInvitation(@Param("userId") Long userId, @Param("invitationId") Long invitationId);
 
 }

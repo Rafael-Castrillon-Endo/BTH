@@ -7,6 +7,7 @@ import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMemberR
 import iio.github.rafaelcastrillonendo.bht_app.enums.InvitationStatus;
 import iio.github.rafaelcastrillonendo.bht_app.exception.BadRequestException;
 import iio.github.rafaelcastrillonendo.bht_app.exception.NotFoundException;
+import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.CancelInvitationRequest;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.InvitationSummary;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.RespondInvitationRequest;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.dto.SendInvitationRequest;
@@ -15,6 +16,7 @@ import iio.github.rafaelcastrillonendo.bht_app.user.UserRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.List;
 import java.util.Objects;
 
 @Service
@@ -98,6 +100,34 @@ public class InvitationServiceImpl implements InvitationService {
                 inviter.getUsername(),
                 newInvitation.getCreatedAt()
         );
+    }
+
+    @Transactional(readOnly = true)
+    @Override
+    public List<InvitationSummary> getPendingInvitations(Long userId) {
+        if(!userRepository.existsById(userId)){
+            throw new NotFoundException("User " + userId + " not found");
+        }
+        return invitationRepository.findReceivedByStatus(
+                userId,
+                InvitationStatus.PENDING
+        );
+    }
+
+    @Transactional
+    @Override
+    public void cancelInvitation(Long userId, CancelInvitationRequest request) {
+        if(!userRepository.existsById(userId)){
+            throw new NotFoundException("User " + userId + " not found");
+        }
+        Long invitationId = request.invitationId();
+        if(!invitationRepository.existsById(invitationId)){
+            throw new NotFoundException("Invitation " + invitationId + " not found");
+        }
+        int res = invitationRepository.cancelAnInvitation(userId, invitationId);
+        if(res == 0){
+            throw new NotFoundException("There is no invitation to cancel");
+        }
     }
 
 }
