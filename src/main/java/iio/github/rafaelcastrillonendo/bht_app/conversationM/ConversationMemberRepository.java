@@ -19,7 +19,7 @@ public interface ConversationMemberRepository extends JpaRepository<Conversation
     Long countByGroupId(@Param("groupId") Long groupId);
 
     @Query("""
-                SELECT new iio.github.rafaelcastrillonendo.bht_app.conversationM.dto.MemberSummary(u.id, u.username)
+                SELECT new iio.github.rafaelcastrillonendo.bht_app.conversationM.dto.MemberSummary(u.id, u.nickname)
                 FROM User u
                 JOIN ConversationMember cm ON cm.user = u AND cm.conversation.id = :groupId
                 ORDER BY u.username ASC
