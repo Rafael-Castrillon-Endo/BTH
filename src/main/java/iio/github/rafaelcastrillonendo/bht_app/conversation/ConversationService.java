@@ -12,6 +12,7 @@ public interface ConversationService {
     void removeMember(Long currentUserId, RemoveMemberRequest request);
     List<ConversationSummary> getConversations(Long currentUserId);
     List<ConversationSummary> searchConversations(Long currentUserId, SearchConversationRequest request);
+    void renameGroup(Long userId, RenameGroupRequest request);
 
 
 }

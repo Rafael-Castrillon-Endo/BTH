@@ -103,4 +103,13 @@ public interface ConversationRepository extends JpaRepository<Conversation, Long
         """)
         List<ConversationSummary> findPrivateConversationsByName(@Param("conversationName") String conversationName, @Param("userId") Long userId);
 
+        @Modifying(flushAutomatically = true ,clearAutomatically = true)
+        @Query("""
+        UPDATE Conversation c
+        SET c.name = :newName
+        WHERE c.id = :conversationId AND c.admin.id = :adminId AND c.isGroup = TRUE
+        """)
+        int updateGroupName(@Param("adminId") Long adminId, @Param("conversationId") Long conversationId,
+                                                      @Param("newName") String newName);
+
 }

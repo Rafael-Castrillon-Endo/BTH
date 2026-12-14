@@ -3,9 +3,7 @@ package iio.github.rafaelcastrillonendo.bht_app.conversation;
 import iio.github.rafaelcastrillonendo.bht_app.conversation.dto.*;
 import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMember;
 import iio.github.rafaelcastrillonendo.bht_app.conversationM.ConversationMemberRepository;
-import iio.github.rafaelcastrillonendo.bht_app.exception.BadRequestException;
-import iio.github.rafaelcastrillonendo.bht_app.exception.NotAdminException;
-import iio.github.rafaelcastrillonendo.bht_app.exception.NotFoundException;
+import iio.github.rafaelcastrillonendo.bht_app.exception.*;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.Invitation;
 import iio.github.rafaelcastrillonendo.bht_app.invitation.InvitationRepository;
 import iio.github.rafaelcastrillonendo.bht_app.message.MessageRepository;
@@ -190,6 +188,29 @@ public class ConversationServiceImpl implements ConversationService{
                 conversationRepository.findPrivateConversationsByName(conversationName, currentUserId).stream())
                 .sorted(Comparator.comparing(ConversationSummary::lastMessageAt, Comparator.<Instant>nullsLast(Comparator.reverseOrder())))
                 .toList();
+    }
+
+
+
+    @Transactional
+    @Override
+    public void renameGroup(Long userId, RenameGroupRequest request) {
+        if(!conversationMemberRepository.existsByConversationIdAndUserId(request.conversationId(), userId)){
+            throw new NotMemberShipFound("You aren't allowed to rename this group");
+        }
+        Conversation conversation = conversationRepository.findByIdForUpdate(request.conversationId())
+                .orElseThrow(() -> new NotFoundException("Conversation " +  request.conversationId() + " not found"));
+        if(!conversation.isGroup()){
+            throw new BadRequestException("You cannot rename a private group");
+        }
+        Long adminId = conversation.getAdmin().getId();
+        if(!userId.equals(adminId)){
+            throw new NotAdminException("You aren't allowed to rename this group");
+        }
+        int res = conversationRepository.updateGroupName(adminId, conversation.getId(), request.newName());
+        if(res == 0){
+            throw new UnsuccessfulUpdate("We didn't manage to update this group. Please, try it later.");
+        }
     }
 
 }
